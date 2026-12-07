@@ -18,7 +18,11 @@ final class Quality
             case Constants::SULFURAS:
                 break;
             default:
-                self::decrease($item);
+                if (self::isConjured($item)) {
+                    self::decreaseConjured($item);
+                } else {
+                    self::decrease($item);
+                }
         }
     }
 
@@ -38,8 +42,17 @@ final class Quality
             case Constants::SULFURAS:
                 break;
             default:
-                self::decrease($item);
+                if (self::isConjured($item)) {
+                    self::decreaseConjured($item);
+                } else {
+                    self::decrease($item);
+                }
         }
+    }
+
+    public static function isConjured(Item $item): bool
+    {
+        return str_starts_with($item->name, Constants::CONJURED);
     }
 
     private static function increase(Item $item): void
@@ -49,11 +62,14 @@ final class Quality
         }
     }
 
-    private static function decrease(Item $item): void
+    private static function decrease(Item $item, int $steps = Constants::QUALITY_STEP): void
     {
-        if ($item->quality > Constants::MIN_QUALITY) {
-            $item->quality = $item->quality - Constants::QUALITY_STEP;
-        }
+        $item->quality = max(Constants::MIN_QUALITY, $item->quality - $steps);
+    }
+
+    private static function decreaseConjured(Item $item): void
+    {
+        self::decrease($item, Constants::CONJURED_DEGRADATION_MULTIPLIER);
     }
 
     private static function increaseBackstagePass(Item $item): void

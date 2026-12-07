@@ -130,6 +130,33 @@ class GildedRoseTest extends TestCase
         $this->assertSame(50, $item->quality);
     }
 
+    public function testConjuredItemLosesTwoQualityBeforeExpiration(): void
+    {
+        $item = new Item('Conjured Mana Cake', 5, 10);
+
+        $this->updateQuality($item);
+
+        $this->assertSame(8, $item->quality);
+    }
+
+    public function testConjuredItemLosesFourQualityAfterExpiration(): void
+    {
+        $item = new Item('Conjured Mana Cake', 0, 10);
+
+        $this->updateQuality($item);
+
+        $this->assertSame(6, $item->quality);
+    }
+
+    public function testConjuredQualityNeverBecomesNegative(): void
+    {
+        $item = new Item('Conjured Mana Cake', 0, 1);
+
+        $this->updateQuality($item);
+
+        $this->assertSame(0, $item->quality);
+    }
+
     private function updateQuality(Item $item): void
     {
         $gildedRose = new GildedRose([$item]);
