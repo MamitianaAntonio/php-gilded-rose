@@ -5,3 +5,22 @@
 /.phpunit.result.cache
 /composer.lock
 /composer.phar
+
+# ApprovalTests: generated on failure, do not commit
+/tests/approvals/*.received.txt
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
+
+# Caches / reports
+.phpunit.cache/
+.ecs_cache/
+coverage/
+*.log
+.env
+.env.local
+
+JOURNAL_IA.md
