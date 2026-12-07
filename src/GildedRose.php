@@ -37,51 +37,79 @@ final class GildedRose
     public function updateQuality(): void
     {
         foreach ($this->items as $item) {
-            if ($item->name !== self::AGED_BRIE && $item->name !== self::BACKSTAGE_PASS) {
-                if ($item->quality > self::MIN_QUALITY) {
-                    if ($item->name !== self::SULFURAS) {
-                        $item->quality = $item->quality - self::QUALITY_STEP;
-                    }
-                }
-            } else {
-                if ($item->quality < self::MAX_QUALITY) {
-                    $item->quality = $item->quality + self::QUALITY_STEP;
-                    if ($item->name === self::BACKSTAGE_PASS) {
-                        if ($item->sellIn <= self::BACKSTAGE_DOUBLE_INCREASE_DAYS) {
-                            if ($item->quality < self::MAX_QUALITY) {
-                                $item->quality = $item->quality + self::QUALITY_STEP;
-                            }
-                        }
-                        if ($item->sellIn <= self::BACKSTAGE_TRIPLE_INCREASE_DAYS) {
-                            if ($item->quality < self::MAX_QUALITY) {
-                                $item->quality = $item->quality + self::QUALITY_STEP;
-                            }
-                        }
-                    }
-                }
-            }
+            $this->updateQualityBeforeSale($item);
+            $this->decreaseSellIn($item);
+            $this->updateQualityAfterExpiration($item);
+        }
+    }
 
-            if ($item->name !== self::SULFURAS) {
-                $item->sellIn = $item->sellIn - self::DAY_STEP;
-            }
+    private function updateQualityBeforeSale(Item $item): void
+    {
+        switch ($item->name) {
+            case self::AGED_BRIE:
+                $this->increaseQuality($item);
+                break;
+            case self::BACKSTAGE_PASS:
+                $this->increaseBackstagePassQuality($item);
+                break;
+            case self::SULFURAS:
+                break;
+            default:
+                $this->decreaseQuality($item);
+        }
+    }
 
-            if ($item->sellIn < self::EXPIRATION_THRESHOLD) {
-                if ($item->name !== self::AGED_BRIE) {
-                    if ($item->name !== self::BACKSTAGE_PASS) {
-                        if ($item->quality > self::MIN_QUALITY) {
-                            if ($item->name !== self::SULFURAS) {
-                                $item->quality = $item->quality - self::QUALITY_STEP;
-                            }
-                        }
-                    } else {
-                        $item->quality = self::MIN_QUALITY;
-                    }
-                } else {
-                    if ($item->quality < self::MAX_QUALITY) {
-                        $item->quality = $item->quality + self::QUALITY_STEP;
-                    }
-                }
-            }
+    private function decreaseSellIn(Item $item): void
+    {
+        if ($item->name !== self::SULFURAS) {
+            $item->sellIn = $item->sellIn - self::DAY_STEP;
+        }
+    }
+
+    private function updateQualityAfterExpiration(Item $item): void
+    {
+        if ($item->sellIn >= self::EXPIRATION_THRESHOLD) {
+            return;
+        }
+
+        switch ($item->name) {
+            case self::AGED_BRIE:
+                $this->increaseQuality($item);
+                break;
+            case self::BACKSTAGE_PASS:
+                $item->quality = self::MIN_QUALITY;
+                break;
+            case self::SULFURAS:
+                break;
+            default:
+                $this->decreaseQuality($item);
+        }
+    }
+
+    private function increaseQuality(Item $item): void
+    {
+        if ($item->quality < self::MAX_QUALITY) {
+            $item->quality = $item->quality + self::QUALITY_STEP;
+        }
+    }
+
+    private function decreaseQuality(Item $item): void
+    {
+        if ($item->quality > self::MIN_QUALITY) {
+            $item->quality = $item->quality - self::QUALITY_STEP;
+        }
+    }
+
+    private function increaseBackstagePassQuality(Item $item): void
+    {
+        $this->increaseQuality($item);
+
+        if ($item->sellIn <= self::BACKSTAGE_DOUBLE_INCREASE_DAYS) {
+            $this->increaseQuality($item);
+        }
+
+        if ($item->sellIn <= self::BACKSTAGE_TRIPLE_INCREASE_DAYS) {
+            $this->increaseQuality($item);
         }
     }
 }
