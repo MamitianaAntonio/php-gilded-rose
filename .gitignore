@@ -22,3 +22,5 @@ coverage/
 *.log
 .env
 .env.local
+
+JOURNAL_IA.md
